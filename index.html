@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetroMinds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: three pages (Home, How it works, Team) behind one navy header. Home holds one real day of crowd
+   data; How it works draws the system as a metro line whose stops belong to teammates; Team lists the six
+   A to Z. Left-aligned; only line-map labels are centred.
+   Colour means something: teal = the shared line, pink = passenger side, slate = staff side. */
+:root{
+  --navy:#0B2545; --teal:#13A89E; --pink:#E7A6B4; --slate:#8794A8;
+  --bg:#F3F6F9; --surface:#FFFFFF; --ink:#0B2545; --muted:#55657B; --rule:#D8E0E9; --accent-ink:#0B7C75;
+  --low:#2EAD6B; --med:#F2C230; --high:#F28C28; --vhigh:#D93636;
+  --display:"Unbounded","Trebuchet MS",system-ui,sans-serif;
+  --body:"Onest","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#06132A;--surface:#0C1F3D;--ink:#E8EEF7;--muted:#9BABC3;--rule:#22375A;--accent-ink:#56D3C8;--slate:#A9B4C4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#06132A;--surface:#0C1F3D;--ink:#E8EEF7;--muted:#9BABC3;--rule:#22375A;--accent-ink:#56D3C8;--slate:#A9B4C4;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1rem;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+h1,h2{font-family:var(--display);text-wrap:balance;letter-spacing:-.02em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:4px}
+h1:focus{outline:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.band{padding:68px 0}
+.band.alt{background:var(--surface);border-block:1px solid var(--rule)}
+.band h2{font-weight:500;font-size:clamp(1.3rem,2.5vw,1.8rem);line-height:1.15}
+.lede{color:var(--muted);margin-top:10px;max-width:60ch}
+.btn{display:inline-block;padding:13px 20px;border-radius:10px;text-decoration:none;font-weight:600}
+.btn.solid{background:var(--teal);color:#04162D}
+.btn.solid:hover{background:#2BC0B5}
+.btn.ghost{box-shadow:inset 0 0 0 2px rgba(255,255,255,.3);color:#fff}
+.btn.ghost:hover{box-shadow:inset 0 0 0 2px #fff}
+.chip{display:inline-block;font-style:normal;font-weight:600;font-size:.82rem;padding:3px 11px;border-radius:999px;background:var(--bg);border:1px solid var(--rule);white-space:nowrap}
+.dash{display:grid;gap:9px;color:var(--muted);font-size:.95rem;line-height:1.45}
+.dash li{position:relative;padding-left:18px}
+.dash li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:2px;background:var(--teal)}
+.dash b{color:var(--ink);font-weight:600}
+.scroll{overflow-x:auto;margin-top:28px;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.95rem}
+th,td{text-align:left;padding:13px 18px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font-size:.85rem;color:var(--muted);font-weight:600}
+tbody tr:last-child>*{border-bottom:0}
+tbody th{font-weight:700;white-space:nowrap}
+td.soft{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- ───────── Shared header ───────── -->
+<style>
+.top{background:var(--navy);color:#fff}
+.top :focus-visible,.navy :focus-visible{outline-color:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;padding:20px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:-.01em}
+.brand img{width:46px;height:auto;display:block}
+.nav ul{display:flex;gap:4px;flex-wrap:nowrap}
+.nav li a{display:block;padding:8px 14px;border-radius:999px;text-decoration:none;font-weight:600;font-size:.95rem;color:#D5DFEC;white-space:nowrap}
+.nav li a:hover{background:rgba(255,255,255,.12);color:#fff}
+.nav li a[aria-current="page"]{background:#fff;color:var(--navy)}
+@media (max-width:460px){.nav ul{margin-left:-8px}.nav li a{padding:8px 11px}}
+.navy{background:var(--navy);color:#fff;position:relative}
+.navy::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--pink) 0 33.3%,var(--teal) 33.3% 66.6%,#A7A7A7 66.6%)}
+.intro{padding:30px 0 60px}
+.intro h1{font-weight:700;font-size:clamp(1.8rem,3.6vw,2.7rem);line-height:1.06}
+.intro p{margin-top:16px;font-size:1.1rem;color:#D5DFEC;max-width:52ch}
+.next{padding:44px 0;border-top:1px solid var(--rule)}
+.band.alt + .next{border-top:0}
+.next .wrap{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between}
+.next p{font-weight:600;font-size:1.05rem}
+</style>
+<header class="top">
+  <div class="wrap">
+    <nav class="nav" aria-label="Pages">
+      <a class="brand" href="#home" data-go="home"><img src="data:image/png;base64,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" alt="" width="46" height="31">MetroMinds</a>
+      <ul>
+        <li><a href="#home" data-go="home" data-tab="home" aria-current="page">Home</a></li>
+        <li><a href="#how" data-go="how" data-tab="how">How it works</a></li>
+        <li><a href="#team" data-go="team" data-tab="team">Team</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ═════════ PAGE 1: HOME ═════════ -->
+<div class="page" id="home">
+
+<style>
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;padding:30px 0 76px;align-items:center}
+@media (min-width:940px){.hero-grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;padding:44px 0 92px}}
+.hero h1{font-weight:700;font-size:clamp(2rem,4.3vw,3.3rem);line-height:1.04}
+.hero .say{margin-top:22px;font-size:1.13rem;line-height:1.55;color:#D5DFEC;max-width:34ch}
+.hero .say b{color:#fff;font-weight:600}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.day{background:#102F58;border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:22px}
+.day-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.day-title{font-weight:600;font-size:1.05rem}
+.seg{display:flex;background:rgba(255,255,255,.08);border-radius:999px;padding:3px}
+.seg button,.chips button{font:inherit;font-size:.86rem;font-weight:600;border:0;cursor:pointer;border-radius:999px;color:#D5DFEC;background:transparent;padding:7px 13px}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--navy)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.26)}
+.chips button:hover{box-shadow:inset 0 0 0 1.5px #fff}
+.chips button[aria-pressed="true"]{background:var(--teal);color:#04162D;box-shadow:none}
+.plot{position:relative;height:190px;margin-top:26px;padding-right:122px}
+.thr{position:absolute;left:0;right:0;bottom:calc(var(--v) / 4000 * 100%);border-top:1px dashed rgba(255,255,255,.24)}
+.thr.base{border-top-color:transparent}
+.thr span{position:absolute;right:0;bottom:3px;display:flex;align-items:center;gap:6px;font-size:.69rem;line-height:1;color:#C9D5E6;white-space:nowrap;font-variant-numeric:tabular-nums}
+.thr i{width:9px;height:9px;border-radius:2px;flex:none}
+.bars{position:relative;z-index:1;display:flex;align-items:flex-end;gap:3px;height:100%}
+.bar{flex:1;min-width:0;height:var(--h);min-height:3px;padding:0;border:0;border-radius:4px 4px 0 0;cursor:pointer;transition:height .4s cubic-bezier(.2,.7,.2,1),background-color .25s,opacity .15s}
+.bars:hover .bar{opacity:.55}
+.bars .bar:hover,.bars .bar:focus-visible{opacity:1}
+.lv-l{background:var(--low)}.lv-m{background:var(--med)}.lv-h{background:var(--high)}.lv-v{background:var(--vhigh)}
+.hours{display:flex;gap:3px;padding-right:122px;margin-top:7px;border-top:1px solid rgba(255,255,255,.3);padding-top:6px}
+.hours span{flex:1;min-width:0;font-size:.69rem;color:#C9D5E6;white-space:nowrap;display:flex;justify-content:center;font-variant-numeric:tabular-nums}
+.readout{margin-top:16px;font-weight:600;min-height:1.5em}
+.note{margin-top:6px;font-size:.82rem;color:#A9B9CF}
+@media (max-width:420px){.day{padding:16px}.plot,.hours{padding-right:112px}.bars,.hours{gap:2px}}
+</style>
+<section class="navy hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <h1 tabindex="-1">Know before you&nbsp;go.</h1>
+        <p class="say">MetroMinds predicts how crowded every <b>Dubai Metro</b> station will be, hour by hour. Passengers pick a calmer trip. Staff see a rush before it starts.</p>
+        <div class="go">
+          <a class="btn solid" href="#how" data-go="how">See how it works</a>
+          <a class="btn ghost" href="#team" data-go="team">Meet the team</a>
+        </div>
+      </div>
+      <section class="day" aria-label="Crowd levels through a typical day at one station">
+        <div class="day-head">
+          <p class="day-title">A day at <span id="st-name">World Trade Center</span></p>
+          <div class="seg" role="group" aria-label="Day type">
+            <button type="button" data-day="wd" aria-pressed="true">Weekday</button>
+            <button type="button" data-day="we" aria-pressed="false">Weekend</button>
+          </div>
+        </div>
+        <div class="chips" role="group" aria-label="Station">
+          <button type="button" data-st="World Trade Center" aria-pressed="true">World Trade Center</button>
+          <button type="button" data-st="DMCC" aria-pressed="false">DMCC</button>
+          <button type="button" data-st="Union" aria-pressed="false">Union</button>
+          <button type="button" data-st="Gold Souq" aria-pressed="false">Gold Souq</button>
+        </div>
+        <div class="plot">
+          <div class="thr" style="--v:1659"><span><i style="background:var(--vhigh)"></i>Very High 1,659+</span></div>
+          <div class="thr" style="--v:828"><span><i style="background:var(--high)"></i>High 828+</span></div>
+          <div class="thr" style="--v:295"><span><i style="background:var(--med)"></i>Medium 295+</span></div>
+          <div class="thr base" style="--v:0"><span><i style="background:var(--low)"></i>Low</span></div>
+          <div class="bars" id="bars"><button type="button" class="bar lv-l" style="--h:2.88%" aria-label="05:00, Low, about 115 people entering"></button><button type="button" class="bar lv-m" style="--h:7.80%" aria-label="06:00, Medium, about 312 people entering"></button><button type="button" class="bar lv-m" style="--h:13.90%" aria-label="07:00, Medium, about 556 people entering"></button><button type="button" class="bar lv-m" style="--h:17.62%" aria-label="08:00, Medium, about 705 people entering"></button><button type="button" class="bar lv-m" style="--h:17.80%" aria-label="09:00, Medium, about 712 people entering"></button><button type="button" class="bar lv-m" style="--h:19.40%" aria-label="10:00, Medium, about 776 people entering"></button><button type="button" class="bar lv-h" style="--h:21.25%" aria-label="11:00, High, about 850 people entering"></button><button type="button" class="bar lv-h" style="--h:24.15%" aria-label="12:00, High, about 966 people entering"></button><button type="button" class="bar lv-h" style="--h:25.72%" aria-label="13:00, High, about 1,029 people entering"></button><button type="button" class="bar lv-h" style="--h:27.65%" aria-label="14:00, High, about 1,106 people entering"></button><button type="button" class="bar lv-h" style="--h:29.45%" aria-label="15:00, High, about 1,178 people entering"></button><button type="button" class="bar lv-h" style="--h:36.68%" aria-label="16:00, High, about 1,467 people entering"></button><button type="button" class="bar lv-v" style="--h:56.10%" aria-label="17:00, Very High, about 2,244 people entering"></button><button type="button" class="bar lv-v" style="--h:60.10%" aria-label="18:00, Very High, about 2,404 people entering"></button><button type="button" class="bar lv-v" style="--h:41.65%" aria-label="19:00, Very High, about 1,666 people entering"></button><button type="button" class="bar lv-h" style="--h:26.70%" aria-label="20:00, High, about 1,068 people entering"></button><button type="button" class="bar lv-m" style="--h:19.80%" aria-label="21:00, Medium, about 792 people entering"></button><button type="button" class="bar lv-m" style="--h:15.00%" aria-label="22:00, Medium, about 600 people entering"></button><button type="button" class="bar lv-m" style="--h:8.30%" aria-label="23:00, Medium, about 332 people entering"></button></div>
+        </div>
+        <div class="hours" aria-hidden="true"><span></span><span>06</span><span></span><span></span><span>09</span><span></span><span></span><span>12</span><span></span><span></span><span>15</span><span></span><span></span><span>18</span><span></span><span></span><span>21</span><span></span><span></span></div>
+        <p class="readout" id="readout" aria-live="polite">Busiest at 18:00: Very High. Tap a bar to see any hour.</p>
+        <p class="note">People entering the station each hour, on a typical day in September 2026. From the team's dataset. An estimate, not a live count.</p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- Overview -->
+<style>
+.about{display:grid;grid-template-columns:minmax(0,1fr);gap:28px 56px}
+@media (min-width:900px){.about{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}}
+.about .big{font-size:1.2rem;line-height:1.5;margin-top:16px;max-width:38ch}
+.about .more{margin-top:14px;color:var(--muted);max-width:46ch}
+.sheet{margin:0;border-top:1px solid var(--rule)}
+.sheet div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:13px 0;border-bottom:1px solid var(--rule)}
+.sheet dt{color:var(--muted);font-size:.9rem;font-weight:600;padding-top:1px}
+.sheet dd{margin:0}
+</style>
+<section class="band alt" style="border-top:0">
+  <div class="wrap">
+    <div class="about">
+      <div>
+        <h2>What MetroMinds is</h2>
+        <p class="big">An AI system that forecasts the crowd at every Dubai Metro station for the coming hours, then turns that forecast into advice.</p>
+        <p class="more">Passengers get it in a mobile app. Station staff get it on a website. Both are fed by the same model, so they always see the same numbers.</p>
+      </div>
+      <dl class="sheet">
+        <div><dt>Predicts</dt><dd>People entering each station, hour by hour, as Low, Medium, High or Very High</dd></div>
+        <div><dt>Covers</dt><dd>All 53 stations on the Red and Green lines</dd></div>
+        <div><dt>Learns from</dt><dd>Dubai Metro ridership records, 2017 to 2026</dd></div>
+        <div><dt>Built for</dt><dd>Passengers planning a trip, and staff running a station</dd></div>
+        <div><dt>Made of</dt><dd>A crowd model, a route planner, explainable AI, a digital twin, a passenger app and a staff website</dd></div>
+        <div><dt>Its role</dt><dd>Advice only. It never controls trains, tickets or signals</dd></div>
+        <div><dt>Project</dt><dd>Capstone (CSIT321), University of Wollongong in Dubai, 2026</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- Problem -->
+<style>
+.cols3{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;margin-top:32px}
+@media (min-width:800px){.cols3{grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}}
+.prob h3{font-size:1.12rem;font-weight:700;line-height:1.3;padding-top:16px;border-top:6px solid var(--c)}
+.prob p{margin-top:8px;color:var(--muted)}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>The problem</h2>
+    <p class="lede">A metro station can go from calm to packed within an hour. Today, people find out too late.</p>
+    <ul class="cols3">
+      <li class="prob" style="--c:var(--pink)"><h3>Passengers walk into the crowd</h3><p>They only see how busy a station is once they are on the platform. By then the choice is gone.</p></li>
+      <li class="prob" style="--c:var(--slate)"><h3>Staff react after the peak</h3><p>A rush is noticed when it is already there. Extra help arrives once the worst has passed.</p></li>
+      <li class="prob" style="--c:var(--teal)"><h3>The pattern is predictable</h3><p>Ridership records from 2017 to 2026 show the same peaks return. MetroMinds turns them into an hourly forecast.</p></li>
+    </ul>
+  </div>
+</section>
+
+<!-- What the data shows -->
+<style>
+.shows{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:26px 28px}
+.shows h3{font-size:1.12rem;font-weight:700}
+.shows .when{color:var(--muted);font-size:.93rem;margin-top:2px}
+.shows ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:22px}
+@media (min-width:800px){.shows ul{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.shows b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(1.2rem,2.2vw,1.65rem);letter-spacing:-.02em;line-height:1.1}
+.shows b small{font-family:var(--body);font-size:.95rem;font-weight:600;letter-spacing:0;color:var(--muted)}
+.shows li span{display:block;margin-top:7px;color:var(--muted);font-size:.93rem;line-height:1.4}
+</style>
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="shows">
+      <h3>What the data shows</h3>
+      <p class="when">A typical weekday in September 2026, from the team's dataset</p>
+      <ul>
+        <li><b>36 <small>of 53</small></b><span>stations are High or Very High at 18:00</span></li>
+        <li><b>27 <small>of 53</small></b><span>are already High or Very High at 08:00</span></li>
+        <li><b>42 <small>of 53</small></b><span>stations have their busiest hour at 18:00. The other 11 peak at 07:00</span></li>
+        <li><b>5,150</b><span>people enter BurJuman between 18:00 and 19:00, the busiest hour on the network</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Objectives -->
+<style>
+.mark{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.mark.no{background:var(--vhigh)}.mark.yes{background:var(--low)}
+.mark svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.goals{display:grid;grid-template-columns:minmax(0,1fr);gap:26px 36px;margin-top:32px}
+@media (min-width:700px){.goals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1000px){.goals{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.goals li{display:flex;gap:14px;align-items:flex-start}
+.goals b{display:block;font-weight:700;line-height:1.3;padding-top:3px}
+.goals span{display:block;color:var(--muted);font-size:.95rem;margin-top:4px;line-height:1.45}
+</style>
+<section class="band alt">
+  <div class="wrap">
+    <h2>Objectives</h2>
+    <p class="lede">What the project set out to do.</p>
+    <ul class="goals">
+      <li><i class="mark yes" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg></i><div><b>Predict the crowd</b><span>Forecast how many people enter each station in the next hour, and label it from Low to Very High.</span></div></li>
+      <li><i class="mark yes" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg></i><div><b>Give passengers a choice</b><span>Offer another route, a calmer station nearby or a quieter time to leave.</span></div></li>
+      <li><i class="mark yes" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg></i><div><b>Warn staff early</b><span>Show which stations are about to get busy, before the rush arrives.</span></div></li>
+      <li><i class="mark yes" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg></i><div><b>Explain every forecast</b><span>Say why a station is busy, in words anyone can follow.</span></div></li>
+      <li><i class="mark yes" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg></i><div><b>Test before it happens</b><span>Let staff try a concert, a train breakdown or a station closure in a digital twin.</span></div></li>
+      <li><i class="mark yes" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg></i><div><b>Keep people in charge</b><span>Recommend only. Staff approve or dismiss every suggestion.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- Two screens -->
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:34px}
+@media (min-width:800px){.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}
+.side{background:var(--surface);border:1px solid var(--rule);border-top:6px solid var(--c);border-radius:4px 4px 16px 16px;padding:26px 26px 28px}
+.side h3{font-size:1.25rem;font-weight:700;line-height:1.25}
+.side .where{color:var(--muted);font-size:.95rem;margin-top:2px}
+.feat{margin-top:20px;display:grid;gap:13px}
+.feat li{position:relative;padding-left:30px;line-height:1.4}
+.feat li::before{content:"";position:absolute;left:0;top:.2em;width:16px;height:16px;border-radius:50%;background:var(--surface);border:4.5px solid var(--c)}
+.feat b{font-weight:700}
+.feat span{color:var(--muted)}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>One prediction, two screens</h2>
+    <p class="lede">The same forecast reaches passengers on their phone and staff at the station.</p>
+    <div class="two">
+      <article class="side" style="--c:var(--pink)">
+        <h3>For passengers</h3>
+        <p class="where">A mobile app, built in Flutter</p>
+        <ul class="feat">
+          <li><b>Crowd level</b> <span>at any station, now and for the next four hours</span></li>
+          <li><b>The reason</b> <span>in one plain sentence</span></li>
+          <li><b>A calmer station nearby,</b> <span>within walking distance</span></li>
+          <li><b>Three routes</b> <span>to choose from: fastest, balanced, least crowded</span></li>
+          <li><b>A quieter time</b> <span>to leave, up to two hours either side</span></li>
+          <li><b>Live line map</b> <span>with stations coloured by crowd and trains moving</span></li>
+          <li><b>Parking alerts</b> <span>when a Park and Ride is full</span></li>
+          <li><b>Events</b> <span>near each station, with the crowd to expect</span></li>
+          <li><b>Alerts from staff</b> <span>on the home screen</span></li>
+          <li><b>Services:</b> <span>lost and found, accessibility help, customer service</span></li>
+        </ul>
+      </article>
+      <article class="side" style="--c:var(--slate)">
+        <h3>For station staff</h3>
+        <p class="where">A website, built in HTML, CSS and JavaScript</p>
+        <ul class="feat">
+          <li><b>Live map</b> <span>of all 53 stations, coloured by crowd</span></li>
+          <li><b>Watch list</b> <span>of stations about to turn High or Very High</span></li>
+          <li><b>Surge alerts</b> <span>when a station runs far above its forecast</span></li>
+          <li><b>Forecast against actual,</b> <span>with the sum explained in plain words</span></li>
+          <li><b>AI suggestions,</b> <span>such as adding trains, that staff approve or dismiss</span></li>
+          <li><b>Scenario lab</b> <span>to test a concert, a breakdown or a closure first</span></li>
+          <li><b>Passenger alerts</b> <span>sent to every phone with one button</span></li>
+          <li><b>Parking pressure</b> <span>at each Park and Ride</span></li>
+          <li><b>Staff accounts:</b> <span>new staff request access, an admin approves</span></li>
+          <li><b>Two roles:</b> <span>admins make changes, clerks only view</span></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- One trip -->
+<style>
+.flow.calm .n{background:var(--teal);color:#04162D}
+@media (min-width:1000px){
+  .flow.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .flow.four::before{right:calc(25% - 41px)}
+}
+</style>
+<section class="band alt">
+  <div class="wrap">
+    <h2>One trip with MetroMinds</h2>
+    <p class="lede">What a passenger does, from opening the app to stepping on the train.</p>
+    <ol class="flow four calm">
+      <li><i class="n" aria-hidden="true">1</i><b>Open the app</b><p>The "Metro now" strip shows the time, the busy stations and any surge alerts.</p></li>
+      <li><i class="n" aria-hidden="true">2</i><b>Plan the trip</b><p>Pick a start, a destination and a time. Three routes come back, ranked.</p></li>
+      <li><i class="n" aria-hidden="true">3</i><b>Check the crowd</b><p>Every stop shows its crowd level. Tap a station to read why it is busy and when it gets quieter.</p></li>
+      <li><i class="n" aria-hidden="true">4</i><b>Travel informed</b><p>If something changes on the way, an alert from staff appears on the home screen.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- Crowd levels + facts -->
+<style>
+.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:30px}
+@media (min-width:800px){.levels{grid-template-columns:repeat(4,minmax(0,1fr));gap:0}}
+.level{background:var(--surface);border:1px solid var(--rule);border-top:10px solid var(--c);padding:16px 18px 18px}
+@media (min-width:800px){.level+.level{border-left:0}}
+.level b{display:block;font-size:1.1rem}
+.level span{display:block;color:var(--muted);font-size:.95rem;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 24px;margin-top:52px}
+@media (min-width:800px){.facts{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.facts b{display:block;font-family:var(--display);font-weight:700;font-size:clamp(1.25rem,2.4vw,1.8rem);letter-spacing:-.02em;line-height:1.1;color:var(--accent-ink)}
+.facts span{display:block;margin-top:6px;color:var(--muted);font-size:.95rem;line-height:1.4}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>Four crowd levels</h2>
+    <p class="lede">Every station gets one level for every hour. The level depends on how many people enter in that hour.</p>
+    <ul class="levels">
+      <li class="level" style="--c:var(--low)"><b>Low</b><span>Under 295 people</span></li>
+      <li class="level" style="--c:var(--med)"><b>Medium</b><span>295 to 827</span></li>
+      <li class="level" style="--c:var(--high)"><b>High</b><span>828 to 1,658</span></li>
+      <li class="level" style="--c:var(--vhigh)"><b>Very High</b><span>1,659 or more</span></li>
+    </ul>
+    <ul class="facts">
+      <li><b>53</b><span>stations covered, on the Red and Green lines</span></li>
+      <li><b>2017 to 2026</b><span>of ridership records behind the forecast</span></li>
+      <li><b>96.9%</b><span>of crowd levels predicted correctly on 2026 test data</span></li>
+      <li><b>20 seconds</b><span>between updates to the app and the website</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- Scope -->
+<style>
+.scope{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:32px}
+@media (min-width:800px){.scope{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.scope article{background:var(--bg);border:1px solid var(--rule);border-radius:16px;padding:24px 26px}
+.scope h3{font-size:1.14rem;font-weight:700}
+.scope ul{display:grid;gap:13px;margin-top:18px}
+.scope li{display:flex;gap:12px;align-items:flex-start;line-height:1.4}
+.scope .mark{width:24px;height:24px;margin-top:-1px}
+.scope .mark svg{width:11px;height:11px}
+</style>
+<section class="band alt">
+  <div class="wrap">
+    <h2>Scope</h2>
+    <p class="lede">MetroMinds advises. People decide. This is where the project draws the line.</p>
+    <div class="scope">
+      <article>
+        <h3>In scope</h3>
+        <ul>
+          <li><i class="mark yes" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg></i><span>An hourly crowd forecast for all 53 stations</span></li>
+          <li><i class="mark yes" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg></i><span>Three ranked routes and a better time to leave</span></li>
+          <li><i class="mark yes" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg></i><span>A plain reason behind every forecast</span></li>
+          <li><i class="mark yes" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg></i><span>Parking status at three Park and Ride car parks</span></li>
+          <li><i class="mark yes" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg></i><span>A passenger app, and a staff website with admin and clerk roles</span></li>
+          <li><i class="mark yes" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg></i><span>A digital twin to test events before they happen</span></li>
+          <li><i class="mark yes" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2.5 7.5l3 3 6-7"/></svg></i><span>Historical and simulated data</span></li>
+        </ul>
+      </article>
+      <article>
+        <h3>Out of scope</h3>
+        <ul>
+          <li><i class="mark no" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8"/></svg></i><span>Controlling trains, ticketing or signalling</span></li>
+          <li><i class="mark no" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8"/></svg></i><span>A live feed from RTA, parking or other transport systems</span></li>
+          <li><i class="mark no" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8"/></svg></i><span>GPS train tracking. Train positions come from the timetable</span></li>
+          <li><i class="mark no" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8"/></svg></i><span>QR ticket access</span></li>
+          <li><i class="mark no" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8"/></svg></i><span>Booking or paying for a parking space</span></li>
+          <li><i class="mark no" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 3l8 8M11 3l-8 8"/></svg></i><span>Final decisions. Staff approve or dismiss every suggestion</span></li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Questions and answers -->
+<style>
+.qa{margin:32px 0 0;display:grid;grid-template-columns:minmax(0,1fr);gap:18px 24px}
+@media (min-width:860px){.qa{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.qa div{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:20px 22px}
+.qa dt{font-weight:700;line-height:1.3}
+.qa dd{margin:8px 0 0;color:var(--muted);line-height:1.5}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>Questions and answers</h2>
+    <p class="lede">The questions people ask most about MetroMinds.</p>
+    <dl class="qa">
+      <div><dt>Is the crowd data live?</dt><dd>No. It is an estimate built from Dubai Metro ridership records and the timetable. There is no live RTA feed.</dd></div>
+      <div><dt>How accurate is the forecast?</dt><dd>On 2026 test data it put 96.9% of station-hours in the right crowd level. It was off by about 19 passengers per hour on average.</dd></div>
+      <div><dt>Why use an LSTM?</dt><dd>Crowds build up hour by hour, and an LSTM is made to read sequences. It beat a simple weekday-and-hour average, which got 92%.</dd></div>
+      <div><dt>Can MetroMinds control trains?</dt><dd>No. It only recommends. Staff approve or dismiss every suggestion, and an approval applies inside the digital twin only.</dd></div>
+      <div><dt>What is the digital twin?</dt><dd>A virtual copy of the Dubai Metro with all 53 stations. It runs the models together and lets staff test events safely.</dd></div>
+      <div><dt>How does it explain a forecast?</dt><dd>It measures how much each of five factors pushed the number up or down. Passengers get that as one sentence, staff as a simple sum.</dd></div>
+      <div><dt>Why three routes instead of one?</dt><dd>The fastest route is not always the most comfortable. Passengers choose between fastest, balanced and least crowded.</dd></div>
+      <div><dt>What if the system goes offline?</dt><dd>The app and the website keep showing the last state, marked offline. The app falls back to the stored forecast.</dd></div>
+      <div><dt>Who can change things?</dt><dd>Only admins. They send alerts, run scenarios and manage staff accounts. Clerks can only view.</dd></div>
+      <div><dt>Where does the parking data come from?</dt><dd>It is simulated for three Park and Ride car parks, and linked to the crowd level at each station.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<div class="next"><div class="wrap"><p>Next page: how the system is built, part by part</p><a class="btn solid" href="#how" data-go="how">How it works</a></div></div>
+</div>
+
+<!-- ═════════ PAGE 2: HOW IT WORKS ═════════ -->
+<div class="page" id="how">
+
+<section class="navy intro">
+  <div class="wrap">
+    <h1 tabindex="-1">How it works</h1>
+    <p>Ridership data goes in. A forecast, three routes and a plain reason come out, on two screens.</p>
+  </div>
+</section>
+
+<!-- Line map -->
+<style>
+.line{position:relative;margin-top:40px}
+.line svg{display:none}
+.stops{display:grid;gap:26px;position:relative}
+.stops::before{content:"";position:absolute;left:10px;top:14px;bottom:60px;width:8px;border-radius:4px;background:var(--teal)}
+.stop{position:relative;padding-left:48px;--c:var(--teal)}
+.stop.pax{--c:var(--pink)}.stop.staff{--c:var(--slate)}
+.dot{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--surface);border:7px solid var(--c)}
+.lbl b{display:block;font-size:1.05rem;font-weight:700;line-height:1.3}
+.lbl span{display:block;color:var(--muted);font-size:.93rem;line-height:1.4;margin-top:2px}
+.lbl .chip{margin-top:8px}
+.tested{display:flex;align-items:center;gap:14px;margin-top:34px;font-weight:600;font-size:.95rem}
+.tested::before,.tested::after{content:"";flex:1;border-top:2px dashed var(--rule)}
+.tested::before{flex:0 0 14px}
+@media (min-width:1000px){
+  .line{height:340px}
+  .line svg{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .stops{display:block;position:static}
+  .stops::before{display:none}
+  .stop{position:static;padding:0}
+  .dot{left:calc(var(--x) * 1%);top:var(--y);transform:translate(-50%,-50%)}
+  .lbl{position:absolute;left:calc(var(--x) * 1%);top:calc(var(--y) + 24px);transform:translateX(-50%);width:13.4%;text-align:center}
+  .lbl b{font-size:.98rem}
+  .lbl span{font-size:.83rem}
+  .tested{margin-top:18px}
+  .tested::before{flex:1}
+}
+</style>
+<section class="band alt" style="border-top:0">
+  <div class="wrap">
+    <h2>The MetroMinds line</h2>
+    <p class="lede">Follow it from raw data to the two screens. Each stop shows who owns it.</p>
+    <div class="line">
+      <svg viewBox="0 0 1400 340" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke-width="9" stroke-linecap="round">
+        <path d="M960,120 C1130,120 1090,46 1300,46" stroke="var(--pink)" vector-effect="non-scaling-stroke"/>
+        <path d="M960,120 C1130,120 1090,206 1300,206" stroke="var(--slate)" vector-effect="non-scaling-stroke"/>
+        <path d="M100,120 H960" stroke="var(--teal)" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <ol class="stops">
+        <li class="stop" style="--x:7.143;--y:120px"><i class="dot"></i><div class="lbl"><b>Data</b><span>Ridership for all 53 stations, 2017 to 2026</span><em class="chip">Disha</em></div></li>
+        <li class="stop" style="--x:21.429;--y:120px"><i class="dot"></i><div class="lbl"><b>Predict</b><span>An LSTM model reads the last 6 hours and predicts the next</span><em class="chip">Pinxi</em></div></li>
+        <li class="stop" style="--x:35.714;--y:120px"><i class="dot"></i><div class="lbl"><b>Route and explain</b><span>Three ranked routes, and the reason behind each forecast</span><em class="chip">Khaleelullah</em></div></li>
+        <li class="stop" style="--x:50;--y:120px"><i class="dot"></i><div class="lbl"><b>Digital twin</b><span>A virtual metro that runs every model together</span><em class="chip">Syed</em></div></li>
+        <li class="stop" style="--x:64.286;--y:120px"><i class="dot"></i><div class="lbl"><b>Firebase</b><span>Sends the result to both screens every 20 seconds</span><em class="chip">Pinxi</em></div></li>
+        <li class="stop pax" style="--x:92.857;--y:46px"><i class="dot"></i><div class="lbl"><b>Passenger app</b><span>Built in Flutter</span><em class="chip">Simran</em></div></li>
+        <li class="stop staff" style="--x:92.857;--y:206px"><i class="dot"></i><div class="lbl"><b>Staff website</b><span>Admin and clerk views</span><em class="chip">Disha</em></div></li>
+      </ol>
+    </div>
+    <p class="tested">Every stop is tested by Divyesh</p>
+  </div>
+</section>
+
+<!-- Parts in detail -->
+<style>
+.parts{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:34px}
+@media (min-width:860px){.parts{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}
+.part{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:24px;--c:var(--teal)}
+.part.pax{--c:var(--pink)}.part.staff{--c:var(--slate)}
+.part-head{display:flex;align-items:center;gap:14px}
+.num{flex:none;width:42px;height:42px;border-radius:50%;border:6px solid var(--c);display:grid;place-items:center;font-weight:700;font-size:.95rem;font-variant-numeric:tabular-nums}
+.part h3{flex:1;min-width:0;font-size:1.16rem;font-weight:700;line-height:1.25}
+.part .sum{margin-top:14px;font-weight:600;line-height:1.4}
+.io{display:grid;gap:7px;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--bg);font-size:.93rem;line-height:1.4}
+.io p{display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px}
+.io b{font-weight:700;color:var(--accent-ink)}
+.part .dash{margin-top:14px}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>Each part in detail</h2>
+    <p class="lede">Ten parts, in the order the data moves through them. Each one shows what goes in and what comes out.</p>
+    <ol class="parts">
+      <li class="part">
+        <div class="part-head"><span class="num">1</span><h3>Data</h3></div>
+        <p class="sum">Everything starts from Dubai Metro ridership records.</p>
+        <div class="io"><p><b>In</b><span>Tap-in records and passenger totals per station</span></p><p><b>Out</b><span>One table of about 280,000 station-hours</span></p></div>
+        <ul class="dash">
+          <li><b>Two sources:</b> tap-in records from 2017 to 2026, and passenger totals per station</li>
+          <li><b>How they combine:</b> the tap-ins give the shape of each day. The totals give the real size</li>
+          <li><b>One row is:</b> one station, one month, weekday or weekend, one hour</li>
+          <li><b>Each row holds:</b> the people entering in that hour and its crowd level</li>
+          <li><b>Coverage:</b> all 53 stations on the Red Line, its Route 2020 branch and the Green Line</li>
+          <li><b>Also stored:</b> each station's location, its order on the line, and whether it is an interchange</li>
+          <li><b>Split:</b> weekdays and weekends are kept apart, because their peaks differ</li>
+          <li><b>Across all years:</b> 50% of station-hours are Low, 30% Medium, 15% High and 5% Very High</li>
+        </ul>
+      </li>
+      <li class="part">
+        <div class="part-head"><span class="num">2</span><h3>Crowd prediction</h3></div>
+        <p class="sum">An LSTM model forecasts the next hour at every station.</p>
+        <div class="io"><p><b>In</b><span>The last 6 hours at a station</span></p><p><b>Out</b><span>People entering in the next hour, and a crowd level</span></p></div>
+        <ul class="dash">
+          <li><b>Model:</b> LSTM, a neural network made for sequences over time</li>
+          <li><b>Four inputs per hour:</b> passenger volume, time of day (two values) and weekday or weekend</li>
+          <li><b>Layers:</b> the 6-hour input, an LSTM layer, then two dense layers ending in one number</li>
+          <li><b>Accuracy:</b> 96.9% of crowd levels correct on 2026 test data</li>
+          <li><b>Average error:</b> about 19 passengers per hour (2.3% weighted error)</li>
+          <li><b>Baseline:</b> a simple weekday-and-hour average got 92%, so the LSTM was chosen</li>
+          <li><b>Hours covered:</b> 07:00 to 23:00. Earlier hours use the typical value from the dataset</li>
+          <li><b>Fallback:</b> if the model files are missing, the simple average takes over</li>
+        </ul>
+      </li>
+      <li class="part">
+        <div class="part-head"><span class="num">3</span><h3>Route planner</h3></div>
+        <p class="sum">For any trip, it offers three routes instead of one.</p>
+        <div class="io"><p><b>In</b><span>Start station, destination, time and date</span></p><p><b>Out</b><span>Three ranked routes and better times to leave</span></p></div>
+        <ul class="dash">
+          <li><b>Method:</b> Dijkstra's shortest-path algorithm over the metro network</li>
+          <li><b>Score:</b> travel time, plus a weight times the predicted crowd at every stop</li>
+          <li><b>Three options:</b> fastest (weight 0), balanced (weight 2) and least crowded (weight 10)</li>
+          <li><b>Crowd used:</b> the LSTM forecast for the hour the passenger arrives at each stop</li>
+          <li><b>Travel times:</b> worked out from station locations, at 50 km/h plus half a minute per stop</li>
+          <li><b>Line changes:</b> 5 minutes added at an interchange</li>
+          <li><b>Better time:</b> suggests quieter departures up to 2 hours before or after</li>
+          <li><b>Today's trips:</b> the twin's live state replaces the forecast for the next hour</li>
+          <li><b>Any date:</b> for future months it applies each station's year-on-year trend</li>
+          <li><b>Fare:</b> shown with the RTA zone rule (AED 3, 5 or 7.50 on a Silver Nol card)</li>
+        </ul>
+      </li>
+      <li class="part">
+        <div class="part-head"><span class="num">4</span><h3>Explainable AI</h3></div>
+        <p class="sum">It answers one question: why is this station busy?</p>
+        <div class="io"><p><b>In</b><span>One forecast from the crowd model</span></p><p><b>Out</b><span>The reasons, written for passengers and for staff</span></p></div>
+        <ul class="dash">
+          <li><b>Method:</b> Shapley values, which split a forecast between its causes</li>
+          <li><b>Five factors:</b> the last hour, 2 to 3 hours ago, 4 to 6 hours ago, time of day, weekday or weekend</li>
+          <li><b>Exact:</b> all 32 combinations of the five factors are checked, so the reasons add up to the forecast</li>
+          <li><b>Starting point:</b> a typical hour of 660 passengers. Each factor adds to it or takes away</li>
+          <li><b>Passengers see:</b> one plain sentence, a calmer station nearby and a quieter time to leave</li>
+          <li><b>Staff see:</b> a simple sum. A typical hour, plus or minus each reason, equals the forecast</li>
+          <li><b>Calmer station:</b> within 1.5 km and at a lower crowd level in the same hour</li>
+          <li><b>Quieter time:</b> the calmest of the next 2 hours, if it is a level lower or 25% less busy</li>
+          <li><b>During a surge:</b> the wording switches to what is happening right now</li>
+        </ul>
+      </li>
+      <li class="part">
+        <div class="part-head"><span class="num">5</span><h3>Digital twin</h3></div>
+        <p class="sum">A virtual copy of the Dubai Metro that runs every model together.</p>
+        <div class="io"><p><b>In</b><span>The dataset, the crowd model and the route planner</span></p><p><b>Out</b><span>The state of the whole network, every 20 seconds</span></p></div>
+        <ul class="dash">
+          <li><b>Inside:</b> all 53 stations, with trains moving on the timetable and the real Dubai clock</li>
+          <li><b>Expected against actual:</b> compares the LSTM forecast with the simulated count at every station</li>
+          <li><b>Surge detector:</b> an Isolation Forest model flags unusual crowds. An alert opens only if the station is also 20% above forecast</li>
+          <li><b>Scenario lab:</b> test a concert, a train breakdown or a station closure</li>
+          <li><b>Scheduling AI:</b> Q-learning suggests extra trains. Average wait fell from 1.82 to 1.36 minutes in the October 2026 test</li>
+          <li><b>What-if:</b> shows what would happen if staff approve a suggestion. Approving applies inside the twin only</li>
+          <li><b>Two modes:</b> Live follows the clock. Simulation fast-forwards for demos</li>
+          <li><b>Calibrated:</b> its crowd levels are tuned to match the shares in the dataset</li>
+          <li><b>Train positions:</b> estimated from the timetable, not GPS</li>
+        </ul>
+      </li>
+      <li class="part">
+        <div class="part-head"><span class="num">6</span><h3>Firebase backend</h3></div>
+        <p class="sum">One shared database connects the twin, the app and the website.</p>
+        <div class="io"><p><b>In</b><span>The twin's state, alerts from staff, sign-ups</span></p><p><b>Out</b><span>The same data on every phone and browser</span></p></div>
+        <ul class="dash">
+          <li><b>Database:</b> Firebase Realtime Database</li>
+          <li><b>What it holds:</b> the live network state, forecasts with their reasons, parking, alerts, staff records and user profiles</li>
+          <li><b>Updates:</b> the twin publishes the network state every 20 seconds</li>
+          <li><b>Questions:</b> the app asks for a route, and the twin answers within about 3 seconds</li>
+          <li><b>If the twin is offline:</b> both screens show the last state, marked offline</li>
+          <li><b>Sign-in:</b> Firebase Authentication for passengers and staff. Guests can still read crowd data</li>
+          <li><b>Roles:</b> passenger, clerk and admin</li>
+          <li><b>New staff:</b> they request access, and an admin approves</li>
+          <li><b>Rules:</b> only signed-in users can read. Only admins send alerts, run scenarios or change staff records</li>
+        </ul>
+      </li>
+      <li class="part pax">
+        <div class="part-head"><span class="num">7</span><h3>Passenger app</h3></div>
+        <p class="sum">What passengers hold in their hand.</p>
+        <div class="io"><p><b>In</b><span>Live state and forecasts from Firebase</span></p><p><b>Out</b><span>Crowd levels, routes and alerts on a phone</span></p></div>
+        <ul class="dash">
+          <li><b>Built with:</b> Flutter, so one codebase runs on Android, iPhone and the web</li>
+          <li><b>Home:</b> a "Metro now" strip, the journey planner, upcoming events and staff alerts</li>
+          <li><b>Route page:</b> three ranked routes with a crowd level at every stop, the fare, and a button to switch route</li>
+          <li><b>Line map:</b> stations coloured by live crowd, a glow on any surge, and trains moving</li>
+          <li><b>Stations:</b> crowd now, the reason, the next four hours and the next trains</li>
+          <li><b>Parking:</b> spaces free, a "parking full" notice and an "Alert me" option</li>
+          <li><b>Events:</b> Dubai events with their nearest station</li>
+          <li><b>Services:</b> lost and found, accessibility help, customer service</li>
+          <li><b>Accounts:</b> sign up once and log in on any device, or continue as a guest</li>
+        </ul>
+      </li>
+      <li class="part staff">
+        <div class="part-head"><span class="num">8</span><h3>Staff website</h3></div>
+        <p class="sum">What station staff and back-office admins work from.</p>
+        <div class="io"><p><b>In</b><span>Live state and forecasts from Firebase</span></p><p><b>Out</b><span>Alerts, approvals and messages from staff</span></p></div>
+        <ul class="dash">
+          <li><b>Built with:</b> HTML, CSS and JavaScript</li>
+          <li><b>Crowd monitoring:</b> a live map, unusual surges and a watch list of stations about to turn High or Very High</li>
+          <li><b>Actual against predicted:</b> a chart for each station with the explanation under it</li>
+          <li><b>The explanation shows:</b> the forecast in one sentence, how the number adds up, what to do, and where to send overflow</li>
+          <li><b>AI recommendations:</b> each one shows its expected effect, and staff approve or dismiss it</li>
+          <li><b>Scenario lab:</b> start a test event and move the clock forward to watch it unfold</li>
+          <li><b>Passenger alerts:</b> one message reaches every app within 30 seconds</li>
+          <li><b>Also on the site:</b> parking pressure, messages to clerks, staff accounts and system health</li>
+          <li><b>Two roles:</b> admins have read and write access. Clerks can only view</li>
+        </ul>
+      </li>
+      <li class="part">
+        <div class="part-head"><span class="num">9</span><h3>Parking</h3></div>
+        <p class="sum">Tells drivers when a Park and Ride is full, before they arrive.</p>
+        <div class="io"><p><b>In</b><span>Hourly parking records for three car parks</span></p><p><b>Out</b><span>Spaces free, a status and a "parking full" alert</span></p></div>
+        <ul class="dash">
+          <li><b>Three car parks:</b> Centrepoint (2,714 spaces), e&amp; (2,300) and National Paints (300)</li>
+          <li><b>Shows:</b> spaces free now and a forecast for the next hour</li>
+          <li><b>Model:</b> gradient boosting, trained on records before 2025 and tested on later ones</li>
+          <li><b>Four statuses:</b> Available, Filling from 50%, Almost Full from 80%, Full from 95%</li>
+          <li><b>Early warning:</b> sent when the next hour is forecast to reach 90%</li>
+          <li><b>For staff:</b> a parking pressure page, with a button to alert passengers</li>
+          <li><b>Data:</b> about 230,000 simulated hourly records, linked to the crowd level at each station</li>
+        </ul>
+      </li>
+      <li class="part">
+        <div class="part-head"><span class="num">10</span><h3>Testing</h3></div>
+        <p class="sum">Every part is checked before it reaches a demo.</p>
+        <div class="io"><p><b>In</b><span>Each finished feature</span></p><p><b>Out</b><span>A pass, or a bug sent back to be fixed</span></p></div>
+        <ul class="dash">
+          <li><b>Test plan:</b> test cases for every feature, each with a success and a failure scenario</li>
+          <li><b>Covers:</b> prediction, routes, parking, explanations, the twin, the app and the website</li>
+          <li><b>App tests:</b> 15 automated test files sit in the app's code</li>
+          <li><b>Model figures:</b> each published number can be reproduced by re-running its script</li>
+          <li><b>Other months:</b> the saved models were also tested on September to December 2026</li>
+          <li><b>Fixes:</b> each one is tested again before it is released</li>
+          <li><b>Must-fix list:</b> 9 issues, all closed on 3 December 2026</li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- Results and accuracy -->
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:34px}
+@media (min-width:900px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--bg);border:1px solid var(--rule);border-radius:16px;padding:26px;min-width:0}
+.card.wide{grid-column:1/-1}
+.card h3{font-size:1.16rem;font-weight:700;line-height:1.25}
+.card .ctx{color:var(--muted);font-size:.93rem;margin-top:4px;line-height:1.4}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:20px;margin-top:22px}
+.tiles b{display:block;font-family:var(--display);font-weight:700;font-size:1.5rem;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.tiles span{display:block;margin-top:7px;color:var(--muted);font-size:.9rem;line-height:1.35}
+.tiles em{font-style:normal;font-weight:600;color:var(--ink)}
+.meters{display:grid;gap:11px;margin-top:24px}
+.meters h4{margin:0 0 1px;font-size:.93rem;font-weight:700}
+.meters h4 small{font-weight:400;color:var(--muted);font-size:.88rem}
+.meter{display:grid;grid-template-columns:minmax(0,132px) minmax(0,1fr) 54px;gap:12px;align-items:center;font-size:.93rem;--c:var(--teal)}
+.meter.base{--c:var(--slate)}
+.meter .track{height:10px;border-radius:5px;background:color-mix(in srgb,var(--c) 20%,var(--surface));overflow:hidden}
+.meter .fill{display:block;height:100%;width:var(--w);border-radius:0 5px 5px 0;background:var(--c)}
+.meter .val{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.meters + .meters{margin-top:22px}
+@media (max-width:520px){.meter{grid-template-columns:minmax(0,1fr) auto}.meter .track{grid-column:1/-1;order:3}}
+.card .dash{margin-top:16px}
+.card .scroll{margin-top:20px}
+.card table{min-width:640px}
+.card td,.card tbody th{font-variant-numeric:tabular-nums}
+</style>
+<section class="band alt">
+  <div class="wrap">
+    <h2>Results and accuracy</h2>
+    <p class="lede">Every figure here comes from the team's own tests. Each one can be reproduced by re-running its script.</p>
+    <div class="res">
+
+      <article class="card">
+        <h3>Crowd model</h3>
+        <p class="ctx">Tested on 2026 data, hours 06:00 to 23:00</p>
+        <div class="tiles">
+          <div><b>96.9%</b><span>of crowd levels predicted correctly</span></div>
+          <div><b>18.67</b><span>passengers per hour, average error</span></div>
+          <div><b>2.3%</b><span>error, weighted by how busy each hour is</span></div>
+        </div>
+        <div class="meters">
+          <h4>Crowd levels correct</h4>
+          <div class="meter"><span>LSTM</span><span class="track"><i class="fill" style="--w:96.9%"></i></span><span class="val">96.9%</span></div>
+          <div class="meter base"><span>Simple average</span><span class="track"><i class="fill" style="--w:92%"></i></span><span class="val">92%</span></div>
+        </div>
+        <div class="meters">
+          <h4>Average error, passengers per hour <small>(lower is better)</small></h4>
+          <div class="meter"><span>LSTM</span><span class="track"><i class="fill" style="--w:29%"></i></span><span class="val">18.67</span></div>
+          <div class="meter base"><span>Simple average</span><span class="track"><i class="fill" style="--w:100%"></i></span><span class="val">64.4</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3>Surge detector</h3>
+        <p class="ctx">Isolation Forest, trained on normal days and tested on surges added to the twin</p>
+        <div class="meters" style="margin-top:22px">
+          <div class="meter"><span>Surges caught</span><span class="track"><i class="fill" style="--w:99%"></i></span><span class="val">99%</span></div>
+          <div class="meter"><span>Flags that were real</span><span class="track"><i class="fill" style="--w:51%"></i></span><span class="val">51%</span></div>
+        </div>
+        <ul class="dash">
+          <li><b>What this means:</b> it almost never misses a surge, but about half of its flags are false</li>
+          <li><b>The fix:</b> staff get an alert only when a flagged station is also 20% or more above its forecast</li>
+          <li><b>Other months:</b> September to December 2026 gave the same picture, with 48% to 51% real flags and 99% to 100% caught</li>
+        </ul>
+      </article>
+
+      <article class="card wide">
+        <h3>Scheduling AI against the fixed timetable</h3>
+        <p class="ctx">Q-learning, trained and tested on October 2026 demand, over 20 days it had not seen</p>
+        <div class="tiles">
+          <div><b>1.36 min</b><span>average wait, <em>down from 1.82</em></span></div>
+          <div><b>3,010</b><span>passengers left on the platform, <em>down from 17,948</em></span></div>
+          <div><b>83%</b><span>fewer passengers left behind</span></div>
+          <div><b>13%</b><span>more train trips needed</span></div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th scope="col">Month tested</th><th scope="col">Wait, timetable</th><th scope="col">Wait, with AI</th><th scope="col">Left behind, timetable</th><th scope="col">Left behind, with AI</th><th scope="col">Change</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">September 2026</th><td>1.72 min</td><td>1.35 min</td><td>6,862</td><td>1,055</td><td>85% fewer</td></tr>
+              <tr><th scope="row">October 2026</th><td>1.82 min</td><td>1.36 min</td><td>17,948</td><td>3,010</td><td>83% fewer</td></tr>
+              <tr><th scope="row">November 2026</th><td>1.88 min</td><td>1.37 min</td><td>25,624</td><td>4,036</td><td>84% fewer</td></tr>
+              <tr><th scope="row">December 2026</th><td>1.84 min</td><td>1.38 min</td><td>20,535</td><td>3,808</td><td>81% fewer</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ctx" style="margin-top:14px">October is the month the AI was trained on. The other three months use the same saved model, to show it holds up.</p>
+      </article>
+
+      <article class="card wide">
+        <h3>What these results do not show</h3>
+        <ul class="dash">
+          <li><b>No live check:</b> every test uses historical or simulated data. Nothing has been compared with live station counts</li>
+          <li><b>Early morning:</b> the 06:00 forecast is unreliable, because the model reads hours when the metro is closed. The twin uses the typical value until 07:00</li>
+          <li><b>Scheduling AI:</b> it learned from 150 days, which is short for Q-learning. A retrained version can score differently</li>
+          <li><b>Parking:</b> the parking data is simulated, so its forecast shows the method, not real car park behaviour</li>
+        </ul>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- A rush, step by step -->
+<style>
+.flow{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin-top:34px;position:relative}
+.flow li{position:relative;padding-left:56px}
+.flow .n{position:absolute;left:0;top:0;width:40px;height:40px;border-radius:50%;background:var(--vhigh);color:#fff;display:grid;place-items:center;font-weight:700;font-style:normal}
+.flow b{display:block;font-weight:700;line-height:1.3}
+.flow p{color:var(--muted);font-size:.95rem;margin-top:4px;line-height:1.45}
+.flow .chip{margin-top:10px}
+@media (min-width:1000px){
+  .flow{grid-template-columns:repeat(5,minmax(0,1fr));gap:28px}
+  .flow::before{content:"";position:absolute;left:20px;right:calc(20% - 42px);top:17px;height:6px;border-radius:3px;background:var(--rule)}
+  .flow li{padding:56px 0 0}
+}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>A rush, step by step</h2>
+    <p class="lede">What happens in MetroMinds when a concert ends near Union station.</p>
+    <ol class="flow">
+      <li><i class="n" aria-hidden="true">1</i><b>The crowd arrives</b><p>Far more people enter Union than the forecast expected.</p><span class="chip">Digital twin</span></li>
+      <li><i class="n" aria-hidden="true">2</i><b>The surge is flagged</b><p>Union turns red on the live map and a surge alert opens.</p><span class="chip">Staff website</span></li>
+      <li><i class="n" aria-hidden="true">3</i><b>The AI suggests a fix</b><p>Add trains on the Red Line. Staff see the expected effect and approve it.</p><span class="chip">Staff website</span></li>
+      <li><i class="n" aria-hidden="true">4</i><b>Routes change</b><p>Trips through Union show Very High. The app offers another route and a better time.</p><span class="chip">Passenger app</span></li>
+      <li><i class="n" aria-hidden="true">5</i><b>Passengers are told</b><p>Staff send one alert. It reaches every app within 30 seconds.</p><span class="chip">Both screens</span></li>
+    </ol>
+  </div>
+</section>
+
+<div class="next"><div class="wrap"><p>Next page: the six people behind it</p><a class="btn solid" href="#team" data-go="team">Meet the team</a></div></div>
+</div>
+
+<!-- ═════════ PAGE 3: TEAM ═════════ -->
+<div class="page" id="team">
+
+<section class="navy intro">
+  <div class="wrap">
+    <h1 tabindex="-1">The team</h1>
+    <p>Six students at the University of Wollongong in Dubai. Listed A to Z.</p>
+  </div>
+</section>
+
+<section class="band alt" style="border-top:0">
+  <div class="wrap">
+    <h2>Who does what</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Owns</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Disha Gurav</th><td>Team leader</td><td class="soft">Datasets, staff website, parking</td></tr>
+          <tr><th scope="row">Divyesh Sasikumar</th><td>Testing and report</td><td class="soft">Test plan, testing, project report</td></tr>
+          <tr><th scope="row">Khaleelullah Syed</th><td>Routes and explanations</td><td class="soft">Route planner, explainable AI</td></tr>
+          <tr><th scope="row">Pinxi Huangfu</th><td>Crowd model and backend</td><td class="soft">LSTM model, Firebase, sign-in</td></tr>
+          <tr><th scope="row">Simran Khan</th><td>Passenger app</td><td class="soft">Flutter app, events, alerts</td></tr>
+          <tr><th scope="row">Syed Abdul Basit</th><td>Digital twin and marketing</td><td class="soft">Digital twin, Instagram</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+.team{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:34px}
+@media (min-width:860px){.team{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}}
+.member{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:16px}
+.who{display:flex;align-items:center;gap:14px}
+.who{gap:18px}
+/* Photo slot: put <img src="..." alt="Name"> inside .photo in place of the initials. */
+.photo{flex:none;width:116px;height:116px;border-radius:50%;border:6px solid var(--teal);background:var(--bg);overflow:hidden;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:1.35rem;color:var(--muted)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+@media (max-width:480px){.photo{width:92px;height:92px;font-size:1.1rem}}
+.who h3{font-size:1.2rem;font-weight:700;line-height:1.25}
+.who p{color:var(--accent-ink);font-weight:600;font-size:.97rem}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags li{font-weight:600;font-size:.86rem;padding:5px 12px;border-radius:999px;background:var(--navy);color:#fff}
+:root[data-theme="dark"] .tags li{background:#1B3A66}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tags li{background:#1B3A66}}
+.mentors{margin-top:40px;padding-top:26px;border-top:1px solid var(--rule);display:grid;gap:6px}
+.mentors b{font-weight:700}
+.mentors span{color:var(--muted)}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2>Each role in detail</h2>
+    <ul class="team">
+      <li class="member">
+        <div class="who"><span class="photo"><img src="photos/disha-gurav.jpg" alt="Disha Gurav" width="400" height="400"></span><div><h3>Disha Gurav</h3><p>Team leader</p></div></div>
+        <ul class="tags"><li>Datasets</li><li>Staff website</li><li>Parking</li></ul>
+        <ul class="dash">
+          <li><b>Leads the team:</b> plans the work, sets the deadlines and keeps all the parts moving together</li>
+          <li><b>Built the main dataset:</b> turned Dubai Metro ridership records from 2017 to 2026 into people per station, per hour</li>
+          <li><b>Labelled the data:</b> every hour at all 53 stations is marked Low, Medium, High or Very High</li>
+          <li><b>Built the staff website:</b> live crowd map, surge alerts, passenger alerts and staff accounts</li>
+          <li><b>Added parking:</b> spaces free, a next-hour forecast and a "parking full" alert for three Park and Ride car parks</li>
+        </ul>
+      </li>
+      <li class="member">
+        <div class="who"><span class="photo"><img src="photos/divyesh-sasikumar.jpg" alt="Divyesh Sasikumar" width="400" height="400"></span><div><h3>Divyesh Sasikumar</h3><p>Testing and report</p></div></div>
+        <ul class="tags"><li>Testing</li><li>Report</li></ul>
+        <ul class="dash">
+          <li><b>Plans the testing:</b> a test case for every feature, with what should happen when it works and when it fails</li>
+          <li><b>Runs the tests:</b> across the passenger app, the staff website and the digital twin</li>
+          <li><b>Follows up:</b> reports each problem to the teammate who owns that part, then tests the fix</li>
+          <li><b>Writes the project report:</b> the design, the build and the results in one document</li>
+        </ul>
+      </li>
+      <li class="member">
+        <div class="who"><span class="photo"><img src="photos/khaleelullah-syed.jpg" alt="Khaleelullah Syed" width="400" height="400"></span><div><h3>Khaleelullah Syed</h3><p>Routes and explanations</p></div></div>
+        <ul class="tags"><li>Route planner</li><li>Explainable AI</li></ul>
+        <ul class="dash">
+          <li><b>Built the route planner:</b> for any start, destination and time it returns three ranked options</li>
+          <li><b>Scores each route:</b> travel time plus the predicted crowd at every stop, using Dijkstra's algorithm</li>
+          <li><b>Finds a better time:</b> suggests quieter departures up to 2 hours before or after</li>
+          <li><b>Built the explainable AI:</b> uses Shapley values to work out how much each of five factors moved a forecast</li>
+          <li><b>Writes it for people:</b> one plain sentence for passengers, and a simple sum for staff</li>
+        </ul>
+      </li>
+      <li class="member">
+        <div class="who"><span class="photo"><img src="photos/pinxi-huangfu.jpg" alt="Pinxi Huangfu" width="400" height="400"></span><div><h3>Pinxi Huangfu</h3><p>Crowd model and backend</p></div></div>
+        <ul class="tags"><li>LSTM</li><li>Firebase</li></ul>
+        <ul class="dash">
+          <li><b>Trained the LSTM model:</b> it reads the last 6 hours at a station and predicts the next hour</li>
+          <li><b>Tested it:</b> 96.9% of crowd levels correct on 2026 data, about 19 passengers off per hour on average</li>
+          <li><b>Compared it:</b> a simple weekday-and-hour average got 92%, so the LSTM was kept</li>
+          <li><b>Set up Firebase:</b> one Realtime Database shared by the twin, the app and the website</li>
+          <li><b>Added sign-in:</b> accounts for passengers, and admin or clerk roles for staff</li>
+          <li><b>Locked the rules:</b> only signed-in users read, and only admins send alerts</li>
+        </ul>
+      </li>
+      <li class="member">
+        <div class="who"><span class="photo"><img src="photos/simran-khan.jpg" alt="Simran Khan" width="400" height="400"></span><div><h3>Simran Khan</h3><p>Passenger app</p></div></div>
+        <ul class="tags"><li>Flutter app</li><li>Events</li><li>Alerts</li></ul>
+        <ul class="dash">
+          <li><b>Built the passenger app:</b> in Flutter, with home, journey planner, route page, line map, stations and services</li>
+          <li><b>Designed its look:</b> the screens, colours and layout passengers see</li>
+          <li><b>Added events:</b> upcoming Dubai events, the nearest station and the crowd to expect</li>
+          <li><b>Built the alerts:</b> staff send a message from the website and it shows on every passenger's home screen</li>
+          <li><b>Added service pages:</b> lost and found, accessibility help and customer service</li>
+          <li><b>Keeps the code:</b> the team's shared repository on GitHub</li>
+        </ul>
+      </li>
+      <li class="member">
+        <div class="who"><span class="photo"><img src="photos/syed-abdul-basit.jpg" alt="Syed Abdul Basit" width="400" height="400"></span><div><h3>Syed Abdul Basit</h3><p>Digital twin and marketing</p></div></div>
+        <ul class="tags"><li>Digital twin</li><li>Instagram</li></ul>
+        <ul class="dash">
+          <li><b>Built the digital twin:</b> a virtual Dubai Metro with all 53 stations and trains moving on the timetable</li>
+          <li><b>Joined the models:</b> the crowd model, route planner and explanations all run inside it, so every screen shows the same numbers</li>
+          <li><b>Added the scenario lab:</b> staff can test a concert, a train breakdown or a station closure</li>
+          <li><b>Added surge detection:</b> flags a station running far above its forecast, and suggests extra trains</li>
+          <li><b>Feeds both screens:</b> the twin publishes its state every 20 seconds</li>
+          <li><b>Runs the marketing:</b> the logo, posts and short videos on Instagram at @metrominds.ae</li>
+        </ul>
+      </li>
+    </ul>
+    <p class="mentors"><b>Mentors</b><span>Ms Syama and Ms Deepa, University of Wollongong in Dubai</span></p>
+  </div>
+</section>
+
+<div class="next"><div class="wrap"><p>Back to the start</p><a class="btn solid" href="#home" data-go="home">Home</a></div></div>
+</div>
+
+</main>
+
+<style>
+footer{background:var(--navy);color:#C9D5E6;padding:34px 0;font-size:.93rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 32px;justify-content:space-between;align-items:center}
+footer a{color:#fff;font-weight:600}
+</style>
+<footer>
+  <div class="wrap">
+    <p>MetroMinds is a capstone project (CSIT321) at the University of Wollongong in Dubai, 2026.</p>
+    <p><a href="https://www.instagram.com/metrominds.ae/">@metrominds.ae on Instagram</a></p>
+  </div>
+</footer>
+
+<script>
+/* Pages: show one of #home, #how, #team and keep it in the address. */
+(function(){
+  var names = ["home", "how", "team"];
+  var tabs = [].slice.call(document.querySelectorAll("[data-tab]"));
+  function show(name, focus){
+    if (names.indexOf(name) < 0) name = "home";
+    names.forEach(function(n){ document.getElementById(n).hidden = n !== name; });
+    tabs.forEach(function(t){
+      if (t.getAttribute("data-tab") === name) t.setAttribute("aria-current", "page");
+      else t.removeAttribute("aria-current");
+    });
+    window.scrollTo(0, 0);
+    if (focus) {
+      var h = document.querySelector("#" + name + " h1");
+      if (h) { try { h.focus({preventScroll: true}); } catch (e) {} }
+    }
+  }
+  function fromHash(){ return (location.hash || "").replace("#", ""); }
+  document.addEventListener("click", function(e){
+    var a = e.target.closest ? e.target.closest("a[data-go]") : null;
+    if (!a) return;
+    e.preventDefault();
+    var name = a.getAttribute("data-go");
+    try { if (fromHash() !== name) location.hash = name; } catch (err) {}
+    show(name, true);
+  });
+  window.addEventListener("hashchange", function(){ show(fromHash(), false); });
+  show(fromHash(), false);
+})();
+
+/* Home chart */
+(function(){
+  var D = {"World Trade Center":{"wd":[[115,"L"],[312,"M"],[556,"M"],[705,"M"],[712,"M"],[776,"M"],[850,"H"],[966,"H"],[1029,"H"],[1106,"H"],[1178,"H"],[1467,"H"],[2244,"V"],[2404,"V"],[1666,"V"],[1068,"H"],[792,"M"],[600,"M"],[332,"M"]],"we":[[32,"L"],[86,"L"],[167,"L"],[480,"M"],[551,"M"],[633,"M"],[704,"M"],[757,"M"],[810,"M"],[864,"H"],[917,"H"],[977,"H"],[1036,"H"],[1005,"H"],[879,"H"],[746,"M"],[602,"M"],[483,"M"],[275,"L"]]},"DMCC":{"wd":[[531,"M"],[1569,"H"],[2464,"V"],[2397,"V"],[1689,"V"],[1381,"H"],[1347,"H"],[1407,"H"],[1441,"H"],[1573,"H"],[1678,"V"],[1941,"V"],[2629,"V"],[2835,"V"],[2216,"V"],[1622,"H"],[1303,"H"],[1021,"H"],[596,"M"]],"we":[[93,"L"],[206,"L"],[373,"M"],[988,"H"],[1115,"H"],[1252,"H"],[1378,"H"],[1423,"H"],[1469,"H"],[1514,"H"],[1559,"H"],[1675,"V"],[1791,"V"],[1767,"V"],[1663,"V"],[1489,"H"],[1304,"H"],[1072,"H"],[633,"M"]]},"Union":{"wd":[[523,"M"],[1521,"H"],[2445,"V"],[2520,"V"],[1961,"V"],[1802,"V"],[1839,"V"],[1950,"V"],[2029,"V"],[2240,"V"],[2354,"V"],[2716,"V"],[3647,"V"],[3917,"V"],[3138,"V"],[2445,"V"],[2085,"V"],[1744,"V"],[1044,"H"]],"we":[[112,"L"],[254,"L"],[463,"M"],[1268,"H"],[1483,"H"],[1744,"V"],[1958,"V"],[2056,"V"],[2154,"V"],[2252,"V"],[2350,"V"],[2517,"V"],[2685,"V"],[2681,"V"],[2528,"V"],[2307,"V"],[2038,"V"],[1703,"V"],[1039,"H"]]},"Gold Souq":{"wd":[[69,"L"],[396,"M"],[650,"M"],[698,"M"],[579,"M"],[580,"M"],[604,"M"],[631,"M"],[661,"M"],[746,"M"],[765,"M"],[842,"H"],[1021,"H"],[1093,"H"],[998,"H"],[913,"H"],[864,"H"],[782,"M"],[486,"M"]],"we":[[18,"L"],[78,"L"],[139,"L"],[384,"M"],[483,"M"],[619,"M"],[718,"M"],[761,"M"],[804,"M"],[847,"H"],[890,"H"],[952,"H"],[1015,"H"],[1045,"H"],[1026,"H"],[986,"H"],[910,"H"],[784,"M"],[503,"M"]]}};
+  var NAME = {L:"Low", M:"Medium", H:"High", V:"Very High"};
+  var st = "World Trade Center", day = "wd";
+  var bars = [].slice.call(document.querySelectorAll("#bars .bar"));
+  var readout = document.getElementById("readout");
+  var stName = document.getElementById("st-name");
+  function hh(i){ var h = i + 5; return (h < 10 ? "0" : "") + h + ":00"; }
+  function num(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function cur(){ return D[st][day]; }
+  function rest(){
+    var a = cur(), p = 0;
+    for (var i = 1; i < a.length; i++) if (a[i][0] > a[p][0]) p = i;
+    readout.textContent = "Busiest at " + hh(p) + ": " + NAME[a[p][1]] + ". Tap a bar to see any hour.";
+  }
+  function showBar(i){
+    var x = cur()[i];
+    readout.textContent = hh(i) + " is " + NAME[x[1]] + ", about " + num(x[0]) + " people entering.";
+  }
+  function draw(){
+    var a = cur();
+    bars.forEach(function(b, i){
+      b.style.setProperty("--h", (a[i][0] / 4000 * 100).toFixed(2) + "%");
+      b.className = "bar lv-" + a[i][1].toLowerCase();
+      b.setAttribute("aria-label", hh(i) + ", " + NAME[a[i][1]] + ", about " + num(a[i][0]) + " people entering");
+    });
+    stName.textContent = st;
+    rest();
+  }
+  bars.forEach(function(b, i){
+    b.addEventListener("mouseenter", function(){ showBar(i); });
+    b.addEventListener("focus", function(){ showBar(i); });
+    b.addEventListener("click", function(){ showBar(i); });
+  });
+  document.getElementById("bars").addEventListener("mouseleave", rest);
+  function group(sel, attr, set){
+    var btns = [].slice.call(document.querySelectorAll(sel));
+    btns.forEach(function(btn){
+      btn.addEventListener("click", function(){
+        btns.forEach(function(o){ o.setAttribute("aria-pressed", o === btn ? "true" : "false"); });
+        set(btn.getAttribute(attr)); draw();
+      });
+    });
+  }
+  group(".chips button", "data-st", function(v){ st = v; });
+  group(".seg button", "data-day", function(v){ day = v; });
+})();
+</script>
+</body>
+</html>
